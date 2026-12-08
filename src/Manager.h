@@ -148,6 +148,7 @@ private:
 	}
 
 	void ProcessConfigs();
+	void ProcessEquivalents(const std::vector<Config::EquivalentSet>& a_equivalentSets);
 
 	void AttachLightsImpl(const SourceData& a_srcData, RE::FormID a_formID = 0);
 	void CollectValidLights(const SourceAttachData& a_srcData, const Config::LightEntryPtr& a_lightEntry, std::vector<Config::PointPlacementPtr>& a_collectedPoints, std::vector<Config::NodePlacementPtr>& a_collectedNodes);

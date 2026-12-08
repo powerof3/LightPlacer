@@ -80,7 +80,14 @@ namespace Config
 		std::vector<AddonEntry> lights;
 	};
 
-	using Format = std::variant<MultiModelSet, MultiFormIDSet, MultiAddonSet>;
+	// the equivalents get every light written for the original (a model path ending in .nif, or a formID)
+	struct EquivalentSet
+	{
+		std::string original;
+		StringSet   equivalents;
+	};
+
+	using Format = std::variant<MultiModelSet, MultiFormIDSet, MultiAddonSet, EquivalentSet>;
 
 	void PostProcess(LightEntries& a_lightEntries, const std::shared_ptr<const std::string>& a_path);
 	void PostProcess(AddonEntries& a_lightDataVec);
@@ -144,4 +151,13 @@ struct glz::meta<Config::MultiAddonSet>
 	static constexpr auto value = object(
 		"addonNodes", &T::addonNodes,
 		"lights", &T::lights);
+};
+
+template <>
+struct glz::meta<Config::EquivalentSet>
+{
+	using T = Config::EquivalentSet;
+	static constexpr auto value = object(
+		"original", &T::original,
+		"equivalents", &T::equivalents);
 };
