@@ -580,8 +580,9 @@ void LightManager::ProcessEquivalents(const std::vector<Config::EquivalentSet>& 
 	std::vector<std::pair<RE::FormID, Config::LightEntryGroup>>  formIDLights;
 
 	for (const auto& [original, equivalents] : a_equivalentSets) {
+		const bool                     originalIsModel = is_model(original);
 		const Config::LightEntryGroup* lights = nullptr;
-		if (is_model(original)) {
+		if (originalIsModel) {
 			if (const auto it = gameModels.find(original); it != gameModels.end()) {
 				lights = &it->second;
 			}
@@ -591,10 +592,14 @@ void LightManager::ProcessEquivalents(const std::vector<Config::EquivalentSet>& 
 			}
 		}
 		if (!lights) {
+			REX::INFO("\tequivalents of {} skipped: it is not loaded or no lights are written for it", original);
 			continue;
 		}
 		for (const auto& equivalent : equivalents) {
-			if (is_model(equivalent)) {
+			// a reference is looked up by its model and by its base formID, so one entry under both keys would attach twice
+			if (is_model(equivalent) != originalIsModel) {
+				REX::INFO("\t{} skipped: equivalents of a {} must be {}", equivalent, originalIsModel ? "model" : "formID", originalIsModel ? "models" : "formIDs");
+			} else if (originalIsModel) {
 				modelLights.emplace_back(equivalent, *lights);
 			} else if (const auto formID = RE::GetFormID(equivalent); formID != 0) {
 				formIDLights.emplace_back(formID, *lights);
@@ -604,21 +609,30 @@ void LightManager::ProcessEquivalents(const std::vector<Config::EquivalentSet>& 
 
 	// an entry already on the key is skipped, so a repeated pair or an equivalent naming its own original adds nothing twice
 	constexpr auto add_lights = [](Config::LightEntryGroup& a_group, const Config::LightEntryGroup& a_lights) {
+		bool added = false;
 		for (const auto& light : a_lights) {
 			if (!std::ranges::contains(a_group, light)) {
 				a_group.push_back(light);
+				added = true;
 			}
 		}
+		return added;
 	};
 
+	StringSet           modelsGiven;
+	FlatSet<RE::FormID> formIDsGiven;
 	for (const auto& [model, lights] : modelLights) {
-		add_lights(gameModels[model], lights);
+		if (add_lights(gameModels[model], lights)) {
+			modelsGiven.emplace(model);
+		}
 	}
 	for (const auto& [formID, lights] : formIDLights) {
-		add_lights(gameFormIDs[formID], lights);
+		if (add_lights(gameFormIDs[formID], lights)) {
+			formIDsGiven.emplace(formID);
+		}
 	}
 
-	REX::INFO("Equivalents : {} models and {} formIDs given the lights of their original", modelLights.size(), formIDLights.size());
+	REX::INFO("Equivalents : {} models and {} formIDs given the lights of their original", modelsGiven.size(), formIDsGiven.size());
 }
 
 void LightManager::AttachLightsImpl(const SourceData& a_srcData, RE::FormID a_formID)

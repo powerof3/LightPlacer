@@ -76,7 +76,7 @@
               "minLength": 1
             },
             "minItems": 1,
-            "description": "Model paths (ending in .nif) or FormIDs that get every light written for the original"
+            "description": "Model paths (ending in .nif) when the original is a model, FormIDs when it is a FormID, that get every light written for the original"
           }
         }
       }
