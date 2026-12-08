@@ -42,7 +42,13 @@ namespace Hooks::Update
 				LightManager::GetSingleton()->UpdateParentCell(a_this, oldCell, a_this->GetParentCell());
 			}
 			static inline REL::Relocation<decltype(thunk)> func;
-			static constexpr std::size_t                   idx{ 0x98 };
+			static constexpr std::size_t                   idx{
+#ifndef SKYRIMVR
+				0x98
+#else
+				0x99
+#endif
+			};
 
 			static void Install()
 			{

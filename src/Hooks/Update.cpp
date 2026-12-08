@@ -144,7 +144,13 @@ namespace Hooks::Update
 			func(a_this, a_data, a_arg2);
 		}
 		static inline REL::Relocation<decltype(thunk)> func;
-		static constexpr std::size_t                   idx{ 0x2C };
+		static constexpr std::size_t                   idx{
+#ifndef SKYRIMVR
+			0x2C
+#else
+			0x2D
+#endif
+		};
 
 		static void Install()
 		{
