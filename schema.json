@@ -56,6 +56,29 @@
           { "required": [ "visualEffects" ] },
           { "required": [ "formIDs" ] }
         ]
+      },
+      {
+        "type": "object",
+        "required": [
+          "original",
+          "equivalents"
+        ],
+        "properties": {
+          "original": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Model path (ending in .nif) or FormID whose lights the equivalents get. Its lights are written in any other config file."
+          },
+          "equivalents": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "description": "Model paths (ending in .nif) when the original is a model, FormIDs when it is a FormID, that get every light written for the original"
+          }
+        }
       }
     ]
   },
