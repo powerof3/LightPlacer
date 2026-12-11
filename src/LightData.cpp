@@ -137,6 +137,9 @@ LIGHT_FLAGS LightData::GetLightFlags() const
 	if (GetLinear()) {
 		lightFlags |= LIGHT_FLAGS::Linear;
 	}
+	if (GetLightBleedFix()) {
+		lightFlags |= LIGHT_FLAGS::LightBleedFix;
+	}
 	return lightFlags.get();
 }
 
@@ -148,6 +151,11 @@ bool LightData::GetInverseSquare() const
 bool LightData::GetLinear() const
 {
 	return flags.any(LIGHT_FLAGS::Linear) || light->data.flags.any(static_cast<RE::TES_LIGHT_FLAGS>(TES_LIGHT_FLAGS_EXT::kLinear));
+}
+
+bool LightData::GetLightBleedFix() const
+{
+	return flags.any(LIGHT_FLAGS::LightBleedFix) || light->data.flags.any(static_cast<RE::TES_LIGHT_FLAGS>(TES_LIGHT_FLAGS_EXT::kLightBleedFix));
 }
 
 float LightData::GetCutoff() const
