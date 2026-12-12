@@ -19,6 +19,9 @@ enum class LIGHT_FLAGS
 	// CS LL flag
 	Linear = (1 << 11),
 
+	// Light Bleed Fix flag
+	LightBleedFix = (1 << 16),
+
 	// LP flags
 	CenterOnBounds = (1 << 17),
 	UpdateOnWaiting = (1 << 18),
@@ -44,7 +47,8 @@ enum class LIGHT_CULL_FLAGS
 enum class TES_LIGHT_FLAGS_EXT
 {
 	kInverseSquare = 1 << 14,
-	kLinear = 1 << 15
+	kLinear = 1 << 15,
+	kLightBleedFix = 1 << 16
 };
 
 struct LightInstance
@@ -95,6 +99,7 @@ struct LightData
 	LIGHT_FLAGS                              GetLightFlags() const;
 	bool                                     GetInverseSquare() const;
 	bool                                     GetLinear() const;
+	bool                                     GetLightBleedFix() const;
 	float                                    GetCutoff() const;
 	float                                    GetSize() const;
 	float                                    GetScaledSize(float a_scale) const;
@@ -210,6 +215,9 @@ struct glz::meta<LIGH::LightDefinition>
 					break;
 				case "Linear"_h:
 					s.data.flags.set(LIGHT_FLAGS::Linear);
+					break;
+				case "LightBleedFix"_h:
+					s.data.flags.set(LIGHT_FLAGS::LightBleedFix);
 					break;
 				case "UpdateOnWaiting"_h:
 					s.data.flags.set(LIGHT_FLAGS::UpdateOnWaiting);
