@@ -8,9 +8,10 @@
     "oneOf": [
       {
         "type": "object",
-        "required": [
-          "lights",
-          "models"
+        "required": [ "models" ],
+        "anyOf": [
+          { "required": [ "lights" ] },
+          { "required": [ "lightsFrom" ] }
         ],
         "properties": {
           "models": {
@@ -24,12 +25,20 @@
           },
           "lights": {
             "$ref": "#/definitions/lightsArray"
+          },
+          "lightsFrom": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Model path or FormID whose lights these models get too, whichever config file they are written in"
           }
         }
       },
       {
         "type": "object",
-        "required": [ "lights" ],
+        "anyOf": [
+          { "required": [ "lights" ] },
+          { "required": [ "lightsFrom" ] }
+        ],
         "properties": {
           "visualEffects": {
             "type": "array",
@@ -50,6 +59,11 @@
           },
           "lights": {
             "$ref": "#/definitions/lightsArray"
+          },
+          "lightsFrom": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Model path or FormID whose lights these formIDs get too, whichever config file they are written in"
           }
         },
         "oneOf": [
@@ -104,36 +118,23 @@
           },
           "data": {
             "$ref": "#/definitions/lightData"
-          },
-          "lightsFrom": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Used alone, in place of data: a model path (in a models entry) or FormID (in a formIDs entry) whose lights these objects get too, whichever config file they are written in"
           }
         },
+        "required": [
+          "data"
+        ],
         "oneOf": [
           {
             "required": [
-              "lightsFrom"
-            ],
-            "maxProperties": 1
-          },
-          {
-            "required": [
-              "data",
               "points"
             ]
           },
           {
             "required": [
-              "data",
               "nodes"
             ]
           },
           {
-            "required": [
-              "data"
-            ],
             "properties": {
               "points": false,
               "nodes": false

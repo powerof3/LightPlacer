@@ -78,8 +78,7 @@ void Config::PostProcess(LightEntries& a_lightEntries, const std::shared_ptr<con
 							   failedPostProcess = !nodeEntry.filter.PostProcess(*a_path, nodeEntry.get().lightEDID);
 							   nodeEntry.data.path = a_path;
 						   }
-					   },
-					   [](const Config::LightsFromEntry&) {} },
+					   } },
 			lightEntry);
 		return failedPostProcess;
 	});
