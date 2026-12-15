@@ -54,7 +54,13 @@ namespace Config
 	using PointEntry = Filtered<PointPlacement>;
 	using NodeEntry = Filtered<NodePlacement>;
 
-	using LightEntry = std::variant<PointEntry, NodeEntry>;
+	// stands for every light written for another model/formID; resolved once all configs are read
+	struct LightsFromEntry
+	{
+		std::string lightsFrom;
+	};
+
+	using LightEntry = std::variant<PointEntry, NodeEntry, LightsFromEntry>;
 	using LightEntryPtr = std::shared_ptr<const LightEntry>;
 	using LightEntries = std::vector<LightEntry>;
 
@@ -65,14 +71,12 @@ namespace Config
 	{
 		StringSet    models;
 		LightEntries lights;
-		std::string  lightsFrom;  // model whose lights these models get too
 	};
 
 	struct MultiFormIDSet
 	{
 		StringSet    formIDs;
 		LightEntries lights;
-		std::string  lightsFrom;  // formID whose lights these formIDs get too
 	};
 
 	// deprecated
@@ -121,13 +125,20 @@ struct glz::meta<Config::NodeEntry>
 };
 
 template <>
+struct glz::meta<Config::LightsFromEntry>
+{
+	using T = Config::LightsFromEntry;
+	static constexpr auto value = object(
+		"lightsFrom", &T::lightsFrom);
+};
+
+template <>
 struct glz::meta<Config::MultiModelSet>
 {
 	using T = Config::MultiModelSet;
 	static constexpr auto value = object(
 		"models", &T::models,
-		"lights", &T::lights,
-		"lightsFrom", &T::lightsFrom);
+		"lights", &T::lights);
 };
 
 template <>
@@ -137,8 +148,7 @@ struct glz::meta<Config::MultiFormIDSet>
 	static constexpr auto modify = glz::object(
 		"formIDs", &T::formIDs,
 		"visualEffects", [](auto& self) -> auto& { return self.formIDs; },
-		"lights", &T::lights,
-		"lightsFrom", &T::lightsFrom);
+		"lights", &T::lights);
 };
 
 template <>

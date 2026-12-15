@@ -520,6 +520,18 @@ void LightManager::ProcessConfigs()
 		return vec;
 	};
 
+	constexpr auto take_lights_from = [](Config::LightEntries& a_lights) {
+		std::vector<std::string> originals;
+		std::erase_if(a_lights, [&](auto& a_light) {
+			auto* entry = std::get_if<Config::LightsFromEntry>(&a_light);
+			if (entry) {
+				originals.push_back(std::move(entry->lightsFrom));
+			}
+			return entry != nullptr;
+		});
+		return originals;
+	};
+
 	// key that gets the lights, key they are written for
 	std::vector<std::pair<std::string, std::string>> modelsFrom;
 	std::vector<std::pair<RE::FormID, RE::FormID>>   formIDsFrom;
@@ -530,9 +542,9 @@ void LightManager::ProcessConfigs()
 		for (auto& multiData : config) {
 			std::visit(overload{
 						   [&](Config::MultiModelSet& models) {
-							   if (!models.lightsFrom.empty()) {
+							   for (const auto& original : take_lights_from(models.lights)) {
 								   for (auto& str : models.models) {
-									   modelsFrom.emplace_back(str, models.lightsFrom);
+									   modelsFrom.emplace_back(str, original);
 								   }
 							   }
 							   PostProcess(models.lights, sharedPath);
@@ -545,9 +557,10 @@ void LightManager::ProcessConfigs()
 							   }
 						   },
 						   [&](Config::MultiFormIDSet& formIDs) {
-							   if (const auto original = formIDs.lightsFrom.empty() ? 0 : RE::GetFormID(formIDs.lightsFrom); original != 0) {
+							   for (const auto& rawOriginal : take_lights_from(formIDs.lights)) {
+								   const auto original = RE::GetFormID(rawOriginal);
 								   for (auto& rawID : formIDs.formIDs) {
-									   if (auto formID = RE::GetFormID(rawID); formID != 0) {
+									   if (auto formID = RE::GetFormID(rawID); formID != 0 && original != 0) {
 										   formIDsFrom.emplace_back(formID, original);
 									   }
 								   }
@@ -636,7 +649,8 @@ void LightManager::CollectValidLights(const SourceAttachData& a_srcData, const C
 					   if (!nodeEntry.filter.IsInvalid(a_srcData)) {
 						   a_collectedNodes.emplace_back(a_lightEntry, &nodeEntry.data);
 					   }
-				   } },
+				   },
+				   [](const Config::LightsFromEntry&) {} },
 		*a_lightEntry);
 }
 
