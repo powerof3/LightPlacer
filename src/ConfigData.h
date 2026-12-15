@@ -65,12 +65,14 @@ namespace Config
 	{
 		StringSet    models;
 		LightEntries lights;
+		std::string  lightsFrom;  // model or formID whose lights these models get too
 	};
 
 	struct MultiFormIDSet
 	{
 		StringSet    formIDs;
 		LightEntries lights;
+		std::string  lightsFrom;  // model or formID whose lights these formIDs get too
 	};
 
 	// deprecated
@@ -124,7 +126,8 @@ struct glz::meta<Config::MultiModelSet>
 	using T = Config::MultiModelSet;
 	static constexpr auto value = object(
 		"models", &T::models,
-		"lights", &T::lights);
+		"lights", &T::lights,
+		"lightsFrom", &T::lightsFrom);
 };
 
 template <>
@@ -134,7 +137,8 @@ struct glz::meta<Config::MultiFormIDSet>
 	static constexpr auto modify = glz::object(
 		"formIDs", &T::formIDs,
 		"visualEffects", [](auto& self) -> auto& { return self.formIDs; },
-		"lights", &T::lights);
+		"lights", &T::lights,
+		"lightsFrom", &T::lightsFrom);
 };
 
 template <>

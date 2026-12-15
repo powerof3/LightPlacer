@@ -520,12 +520,21 @@ void LightManager::ProcessConfigs()
 		return vec;
 	};
 
+	// key that gets the lights, model or formID they are written for
+	std::vector<std::pair<std::string, std::string>> modelsFrom;
+	std::vector<std::pair<RE::FormID, std::string>>  formIDsFrom;
+
 	for (auto& [path, config] : configs) {
 		const auto sharedPath = std::make_shared<const std::string>(path);
 
 		for (auto& multiData : config) {
 			std::visit(overload{
 						   [&](Config::MultiModelSet& models) {
+							   if (!models.lightsFrom.empty()) {
+								   for (auto& str : models.models) {
+									   modelsFrom.emplace_back(str, models.lightsFrom);
+								   }
+							   }
 							   PostProcess(models.lights, sharedPath);
 							   if (models.lights.empty()) {
 								   return;
@@ -536,6 +545,13 @@ void LightManager::ProcessConfigs()
 							   }
 						   },
 						   [&](Config::MultiFormIDSet& formIDs) {
+							   if (!formIDs.lightsFrom.empty()) {
+								   for (auto& rawID : formIDs.formIDs) {
+									   if (auto formID = RE::GetFormID(rawID); formID != 0) {
+										   formIDsFrom.emplace_back(formID, formIDs.lightsFrom);
+									   }
+								   }
+							   }
 							   PostProcess(formIDs.lights, sharedPath);
 							   if (formIDs.lights.empty()) {
 								   return;
@@ -553,6 +569,39 @@ void LightManager::ProcessConfigs()
 		}
 	}
 
+	const auto find_lights = [&](const std::string& a_original) {
+		if (const auto it = gameModels.find(a_original); it != gameModels.end()) {
+			return it->second;
+		}
+		const auto formID = RE::GetFormID(a_original);
+		const auto it = formID != 0 ? gameFormIDs.find(formID) : gameFormIDs.end();
+		return it != gameFormIDs.end() ? it->second : Config::LightEntryGroup{};
+	};
+
+	const auto resolve = [&](const auto& a_pairs) {
+		std::vector<std::pair<decltype(a_pairs.front().first), Config::LightEntryGroup>> resolved;
+		for (const auto& [key, original] : a_pairs) {
+			resolved.emplace_back(key, find_lights(original));
+		}
+		return resolved;
+	};
+
+	constexpr auto add_lights = [](auto& a_map, const auto& a_resolved) {
+		for (const auto& [key, lights] : a_resolved) {
+			for (const auto& light : lights) {
+				if (auto& group = a_map[key]; !std::ranges::contains(group, light)) {
+					group.push_back(light);
+				}
+			}
+		}
+	};
+
+	// every original is read before any key is written, so it passes on only the lights written for it, whatever the file order
+	const auto modelLights = resolve(modelsFrom);
+	const auto formIDLights = resolve(formIDsFrom);
+	add_lights(gameModels, modelLights);
+	add_lights(gameFormIDs, formIDLights);
+
 	timer.Stop();
 	REX::INFO("Processing time taken: {}", timer.GetDurationString_ms());
 	configs.clear();
@@ -565,8 +614,11 @@ void LightManager::AttachLightsImpl(const SourceData& a_srcData, RE::FormID a_fo
 	std::vector<Config::PointPlacementPtr> collectedPoints;
 	std::vector<Config::NodePlacementPtr>  collectedNodes;
 
+	const Config::LightEntryGroup* modelLights = nullptr;
+
 	if (!a_srcData.modelPath.empty()) {
 		if (const auto it = gameModels.find(a_srcData.modelPath); it != gameModels.end()) {
+			modelLights = &it->second;
 			if (srcAttachData.Initialize(a_srcData)) {
 				for (const auto& entry : it->second) {
 					CollectValidLights(srcAttachData, entry, collectedPoints, collectedNodes);
@@ -579,7 +631,10 @@ void LightManager::AttachLightsImpl(const SourceData& a_srcData, RE::FormID a_fo
 		if (const auto it = gameFormIDs.find(a_formID); it != gameFormIDs.end()) {
 			if (srcAttachData.Initialize(a_srcData)) {
 				for (const auto& entry : it->second) {
-					CollectValidLights(srcAttachData, entry, collectedPoints, collectedNodes);
+					// lightsFrom can put one light under both the model and the formID
+					if (!modelLights || !std::ranges::contains(*modelLights, entry)) {
+						CollectValidLights(srcAttachData, entry, collectedPoints, collectedNodes);
+					}
 				}
 			}
 		}
