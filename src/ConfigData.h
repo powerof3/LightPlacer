@@ -65,12 +65,14 @@ namespace Config
 	{
 		StringSet    models;
 		LightEntries lights;
+		std::string  lightsFrom;  // model whose lights these models get too
 	};
 
 	struct MultiFormIDSet
 	{
 		StringSet    formIDs;
 		LightEntries lights;
+		std::string  lightsFrom;  // formID whose lights these formIDs get too
 	};
 
 	// deprecated
@@ -80,14 +82,7 @@ namespace Config
 		std::vector<AddonEntry> lights;
 	};
 
-	// the equivalents get every light written for the original (a model path ending in .nif, or a formID)
-	struct EquivalentSet
-	{
-		std::string original;
-		StringSet   equivalents;
-	};
-
-	using Format = std::variant<MultiModelSet, MultiFormIDSet, MultiAddonSet, EquivalentSet>;
+	using Format = std::variant<MultiModelSet, MultiFormIDSet, MultiAddonSet>;
 
 	void PostProcess(LightEntries& a_lightEntries, const std::shared_ptr<const std::string>& a_path);
 	void PostProcess(AddonEntries& a_lightDataVec);
@@ -131,7 +126,8 @@ struct glz::meta<Config::MultiModelSet>
 	using T = Config::MultiModelSet;
 	static constexpr auto value = object(
 		"models", &T::models,
-		"lights", &T::lights);
+		"lights", &T::lights,
+		"lightsFrom", &T::lightsFrom);
 };
 
 template <>
@@ -141,7 +137,8 @@ struct glz::meta<Config::MultiFormIDSet>
 	static constexpr auto modify = glz::object(
 		"formIDs", &T::formIDs,
 		"visualEffects", [](auto& self) -> auto& { return self.formIDs; },
-		"lights", &T::lights);
+		"lights", &T::lights,
+		"lightsFrom", &T::lightsFrom);
 };
 
 template <>
@@ -151,13 +148,4 @@ struct glz::meta<Config::MultiAddonSet>
 	static constexpr auto value = object(
 		"addonNodes", &T::addonNodes,
 		"lights", &T::lights);
-};
-
-template <>
-struct glz::meta<Config::EquivalentSet>
-{
-	using T = Config::EquivalentSet;
-	static constexpr auto value = object(
-		"original", &T::original,
-		"equivalents", &T::equivalents);
 };

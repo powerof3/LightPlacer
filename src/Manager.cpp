@@ -520,7 +520,9 @@ void LightManager::ProcessConfigs()
 		return vec;
 	};
 
-	std::vector<Config::EquivalentSet> equivalentSets;
+	// key that gets the lights, key they are written for
+	std::vector<std::pair<std::string, std::string>> modelsFrom;
+	std::vector<std::pair<RE::FormID, RE::FormID>>   formIDsFrom;
 
 	for (auto& [path, config] : configs) {
 		const auto sharedPath = std::make_shared<const std::string>(path);
@@ -528,6 +530,11 @@ void LightManager::ProcessConfigs()
 		for (auto& multiData : config) {
 			std::visit(overload{
 						   [&](Config::MultiModelSet& models) {
+							   if (!models.lightsFrom.empty()) {
+								   for (auto& str : models.models) {
+									   modelsFrom.emplace_back(str, models.lightsFrom);
+								   }
+							   }
 							   PostProcess(models.lights, sharedPath);
 							   if (models.lights.empty()) {
 								   return;
@@ -538,6 +545,13 @@ void LightManager::ProcessConfigs()
 							   }
 						   },
 						   [&](Config::MultiFormIDSet& formIDs) {
+							   if (const auto original = formIDs.lightsFrom.empty() ? 0 : RE::GetFormID(formIDs.lightsFrom); original != 0) {
+								   for (auto& rawID : formIDs.formIDs) {
+									   if (auto formID = RE::GetFormID(rawID); formID != 0) {
+										   formIDsFrom.emplace_back(formID, original);
+									   }
+								   }
+							   }
 							   PostProcess(formIDs.lights, sharedPath);
 							   if (formIDs.lights.empty()) {
 								   return;
@@ -550,89 +564,34 @@ void LightManager::ProcessConfigs()
 							   }
 						   },
 						   [&](const Config::MultiAddonSet&) {
-						   },
-						   [&](Config::EquivalentSet& equivalentSet) {
-							   equivalentSets.push_back(std::move(equivalentSet));
 						   } },
 				multiData);
 		}
 	}
 
-	ProcessEquivalents(equivalentSets);
+	// every original is read before any key is written, so it passes on only the lights written for it, whatever the file order
+	constexpr auto add_lights_from = [](auto& a_map, const auto& a_pairs) {
+		std::vector<std::pair<decltype(a_pairs.front().first), Config::LightEntryGroup>> given;
+		for (const auto& [key, original] : a_pairs) {
+			if (const auto it = a_map.find(original); it != a_map.end()) {
+				given.emplace_back(key, it->second);
+			}
+		}
+		for (const auto& [key, lights] : given) {
+			auto& group = a_map[key];
+			for (const auto& light : lights) {
+				if (!std::ranges::contains(group, light)) {
+					group.push_back(light);
+				}
+			}
+		}
+	};
+	add_lights_from(gameModels, modelsFrom);
+	add_lights_from(gameFormIDs, formIDsFrom);
 
 	timer.Stop();
 	REX::INFO("Processing time taken: {}", timer.GetDurationString_ms());
 	configs.clear();
-}
-
-void LightManager::ProcessEquivalents(const std::vector<Config::EquivalentSet>& a_equivalentSets)
-{
-	if (a_equivalentSets.empty()) {
-		return;
-	}
-
-	constexpr auto is_model = [](std::string_view a_str) {
-		return a_str.size() > 4 && REX::STR::IEQUALS(a_str.substr(a_str.size() - 4), ".nif"sv);
-	};
-
-	// every original is read before any equivalent is written, so an original passes on only the lights written for it, whatever the file order
-	std::vector<std::pair<std::string, Config::LightEntryGroup>> modelLights;
-	std::vector<std::pair<RE::FormID, Config::LightEntryGroup>>  formIDLights;
-
-	for (const auto& [original, equivalents] : a_equivalentSets) {
-		const bool                     originalIsModel = is_model(original);
-		const Config::LightEntryGroup* lights = nullptr;
-		if (originalIsModel) {
-			if (const auto it = gameModels.find(original); it != gameModels.end()) {
-				lights = &it->second;
-			}
-		} else if (const auto formID = RE::GetFormID(original); formID != 0) {
-			if (const auto it = gameFormIDs.find(formID); it != gameFormIDs.end()) {
-				lights = &it->second;
-			}
-		}
-		if (!lights) {
-			REX::INFO("\tequivalents of {} skipped: it is not loaded or no lights are written for it", original);
-			continue;
-		}
-		for (const auto& equivalent : equivalents) {
-			// a reference is looked up by its model and by its base formID, so one entry under both keys would attach twice
-			if (is_model(equivalent) != originalIsModel) {
-				REX::INFO("\t{} skipped: equivalents of a {} must be {}", equivalent, originalIsModel ? "model" : "formID", originalIsModel ? "models" : "formIDs");
-			} else if (originalIsModel) {
-				modelLights.emplace_back(equivalent, *lights);
-			} else if (const auto formID = RE::GetFormID(equivalent); formID != 0) {
-				formIDLights.emplace_back(formID, *lights);
-			}
-		}
-	}
-
-	// an entry already on the key is skipped, so a repeated pair or an equivalent naming its own original adds nothing twice
-	constexpr auto add_lights = [](Config::LightEntryGroup& a_group, const Config::LightEntryGroup& a_lights) {
-		bool added = false;
-		for (const auto& light : a_lights) {
-			if (!std::ranges::contains(a_group, light)) {
-				a_group.push_back(light);
-				added = true;
-			}
-		}
-		return added;
-	};
-
-	StringSet           modelsGiven;
-	FlatSet<RE::FormID> formIDsGiven;
-	for (const auto& [model, lights] : modelLights) {
-		if (add_lights(gameModels[model], lights)) {
-			modelsGiven.emplace(model);
-		}
-	}
-	for (const auto& [formID, lights] : formIDLights) {
-		if (add_lights(gameFormIDs[formID], lights)) {
-			formIDsGiven.emplace(formID);
-		}
-	}
-
-	REX::INFO("Equivalents : {} models and {} formIDs given the lights of their original", modelsGiven.size(), formIDsGiven.size());
 }
 
 void LightManager::AttachLightsImpl(const SourceData& a_srcData, RE::FormID a_formID)

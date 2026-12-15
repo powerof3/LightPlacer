@@ -8,9 +8,10 @@
     "oneOf": [
       {
         "type": "object",
-        "required": [
-          "lights",
-          "models"
+        "required": [ "models" ],
+        "anyOf": [
+          { "required": [ "lights" ] },
+          { "required": [ "lightsFrom" ] }
         ],
         "properties": {
           "models": {
@@ -24,12 +25,20 @@
           },
           "lights": {
             "$ref": "#/definitions/lightsArray"
+          },
+          "lightsFrom": {
+            "type": "string",
+            "pattern": "\\.nif$",
+            "description": "Model path whose lights these models get too, whichever config file they are written in"
           }
         }
       },
       {
         "type": "object",
-        "required": [ "lights" ],
+        "anyOf": [
+          { "required": [ "lights" ] },
+          { "required": [ "lightsFrom" ] }
+        ],
         "properties": {
           "visualEffects": {
             "type": "array",
@@ -50,35 +59,17 @@
           },
           "lights": {
             "$ref": "#/definitions/lightsArray"
+          },
+          "lightsFrom": {
+            "type": "string",
+            "minLength": 1,
+            "description": "FormID whose lights these formIDs get too, whichever config file they are written in"
           }
         },
         "oneOf": [
           { "required": [ "visualEffects" ] },
           { "required": [ "formIDs" ] }
         ]
-      },
-      {
-        "type": "object",
-        "required": [
-          "original",
-          "equivalents"
-        ],
-        "properties": {
-          "original": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Model path (ending in .nif) or FormID whose lights the equivalents get. Its lights are written in any other config file."
-          },
-          "equivalents": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1
-            },
-            "minItems": 1,
-            "description": "Model paths (ending in .nif) when the original is a model, FormIDs when it is a FormID, that get every light written for the original"
-          }
-        }
       }
     ]
   },
