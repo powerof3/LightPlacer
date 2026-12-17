@@ -309,6 +309,22 @@ void PlacedLights::RemoveLights(bool a_clearData) const
 	}
 }
 
+bool PlacedLights::RemoveLightsUnder(const RE::NiAVObject* a_root)
+{
+	std::erase_if(lights, [a_root](const auto& light) {
+		const RE::NiAVObject* node = light.GetLight().get();
+		while (node && node != a_root) {
+			node = node->parent;
+		}
+		if (!node) {
+			return false;
+		}
+		light.instance.RemoveLight(true);
+		return true;
+	});
+	return lights.empty();
+}
+
 bool PlacedLights::UpdateTimer(float a_delta, float a_interval)
 {
 	lastUpdateTime += a_delta;

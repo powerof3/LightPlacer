@@ -290,6 +290,10 @@ void LightManager::DetachWornLights(const RE::ActorHandle& a_handle, RE::NiAVObj
 			nodeMap.second.RemoveLights(true);
 			return true;
 		});
+		// arrows are kept under no node name: their lights are the ones hanging under the node coming off
+		map.second.erase_if([&](auto& nodeMap) {
+			return nodeMap.second.RemoveLightsUnder(a_root);
+		});
 	});
 }
 
