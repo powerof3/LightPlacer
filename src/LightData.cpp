@@ -349,7 +349,13 @@ void LightData::CullLight(RE::NiPointLight* a_light, RE::NiAVObject* a_debugMark
 	a_light->ambient.red = std::bit_cast<float>(bits);
 
 	const bool culled = (bits & CULL_MASK) != 0;
+	const bool wasCulled = a_light->GetAppCulled();
 	a_light->SetAppCulled(culled);
+
+	// the game skips the rooms of a hidden shadow light, and a light under no visible room is never picked to update them
+	if (wasCulled && !culled) {
+		RE::UpdateShadowLightRooms(a_light);
+	}
 
 	if (Settings::GetSingleton()->CanShowDebugMarkers() && a_debugMarker) {
 		a_debugMarker->SetAppCulled(culled);
@@ -449,9 +455,9 @@ bool LIGH::LightDefinition::HasControllers() const
 	return positionController || rotationController || colorController || radiusController || fadeController;
 }
 
-bool LIGH::LightDefinition::RequireUpdates() const
+bool LIGH::LightDefinition::RequireUpdates(bool a_canBeMoved) const
 {
-	return data.conditions || HasControllers() || !data.light->GetNoFlicker();
+	return data.conditions || HasControllers() || !data.light->GetNoFlicker() || (a_canBeMoved && data.GetCastsShadows());
 }
 
 RE::NiNode* LIGH::LightDefinition::GetOrCreateNode(RE::NiNode* a_root, const RE::NiPoint3& a_point, const std::string& path, std::uint32_t a_index, bool a_followSwitch) const
