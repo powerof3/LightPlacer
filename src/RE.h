@@ -105,6 +105,7 @@ namespace RE
 	OBJECT_TYPE                     StringToObjectType(std::string_view a_str);
 	NiMatrix3                       ToMatrix(const NiPoint3& a_point);
 	bool                            ToggleMasterParticleAddonNodes(const NiNode* a_node, bool a_enable);
+	void                            UpdateShadowLightRooms(const NiPointLight* a_light);
 	void                            UpdateLight(TESObjectLIGH* a_light, const NiPointer<NiPointLight>& a_ptLight, TESObjectREFR* a_ref, float a_wantDimmer);
 	void                            UpdateRegionEmittance(NiColor& a_color, TESRegion* a_region);
 	void                            WrapRotation(NiPoint3& a_rotation);

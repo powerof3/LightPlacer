@@ -62,6 +62,7 @@ void PlacedLight::ReattachLight(RE::TESObjectREFR* a_ref)
 	}
 
 	instance = GetData().GenLight(a_ref, niLight->parent, niLight->name, a_ref->GetScale());
+	roomsPos = RE::POINT_MAX;
 
 	if (Settings::GetSingleton()->CanShowDebugMarkers()) {
 		instance.ShowDebugMarker();
@@ -106,6 +107,25 @@ bool PlacedLight::ShouldUpdateConditions(const ConditionUpdateFlags a_flags) con
 	}
 
 	return true;
+}
+
+// the scene reads a shadow light's rooms as it is added, before a light on an actor has its place, and then only while it is drawn
+void PlacedLight::UpdateRooms()
+{
+	constexpr auto MAX_DISTANCE_SQR = 64.0f * 64.0f;
+	constexpr auto MIN_FADE = 0.05f;  // the scene takes a weaker light off its rooms
+
+	if (!GetData().GetCastsShadows()) {
+		return;
+	}
+
+	const auto& niLight = GetLight();
+	if (niLight->fade < MIN_FADE) {
+		roomsPos = RE::POINT_MAX;
+	} else if (niLight->world.translate.GetSquaredDistance(roomsPos) > MAX_DISTANCE_SQR) {
+		roomsPos = niLight->world.translate;
+		RE::UpdateShadowLightRooms(niLight.get());
+	}
 }
 
 void PlacedLight::UpdateAnimation(float a_delta, float a_scale) const
@@ -373,6 +393,8 @@ void PlacedLights::UpdateLightsAndRef(const UpdateParams& a_params)
 		if (dimming) {
 			placedLight.instance.DimLight(a_params.dimFactor);
 		}
+
+		placedLight.UpdateRooms();
 	}
 
 	if (nodeVisHelper) {

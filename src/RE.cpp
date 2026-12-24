@@ -1349,6 +1349,23 @@ namespace RE
 		return func(a_node, a_enable);
 	}
 
+	void UpdateShadowLightRooms(const NiPointLight* a_light)
+	{
+		const auto shadowSceneNode = BSShaderManager::State::GetSingleton().shadowSceneNode[0];
+		if (!shadowSceneNode) {
+			return;
+		}
+
+		// a light the scene already has is not added twice, only filed under its rooms again
+		BSSpinLockGuard locker(shadowSceneNode->lightQueueLock);
+		for (auto& bsLight : shadowSceneNode->activeShadowLights) {
+			if (bsLight && bsLight->light.get() == a_light) {
+				shadowSceneNode->AddLight(bsLight.get());
+				return;
+			}
+		}
+	}
+
 	void UpdateLight(TESObjectLIGH* a_light, const NiPointer<NiPointLight>& a_ptLight, TESObjectREFR* a_ref, float a_wantDimmer)
 	{
 		using func_t = decltype(&UpdateLight);

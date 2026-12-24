@@ -712,7 +712,8 @@ void LightManager::AttachLight(const LIGH::LightDefinitionPtr& a_lightDef, const
 				EmplaceLightImpl(gameExplosionLights, handle, a_lightDef, lightInstance, ref);
 			} else {
 				EmplaceLightImpl(gameRefLights, handle, a_lightDef, lightInstance, ref);
-				lightsToBeUpdated.Add(handle, cellFormID, a_lightDef->RequireUpdates(), a_lightDef->GetEmittanceForm(ref), ref->CanBeMoved());
+				const bool canBeMoved = ref->CanBeMoved();
+				lightsToBeUpdated.Add(handle, cellFormID, a_lightDef->RequireUpdates(canBeMoved), a_lightDef->GetEmittanceForm(ref), canBeMoved);
 			}
 		}
 		break;
@@ -723,7 +724,7 @@ void LightManager::AttachLight(const LIGH::LightDefinitionPtr& a_lightDef, const
 			};
 
 			gameActorWornLights.try_emplace_and_visit(handle, updateFunc, updateFunc);
-			lightsToBeUpdated.Add(handle, cellFormID, a_lightDef->RequireUpdates(), false, true);
+			lightsToBeUpdated.Add(handle, cellFormID, a_lightDef->RequireUpdates(true), false, true);
 		}
 		break;
 	case SOURCE_TYPE::kActorMagic:

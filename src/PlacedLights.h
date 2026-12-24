@@ -55,6 +55,7 @@ struct PlacedLight
 	void UpdateConditions(RE::TESObjectREFR* a_ref, std::unique_ptr<NodeVisHelper>& a_nodeVisHelper, ConditionUpdateFlags a_flags);
 	void UpdateEmittance(RE::TESObjectCELL* a_cell) const;
 	void UpdateVanillaFlickering(float a_delta, float a_scale) const;
+	void UpdateRooms();
 
 	// members
 	LIGH::LightDefinitionPtr          definition{};
@@ -62,6 +63,7 @@ struct PlacedLight
 	std::unique_ptr<LightControllers> lightControllers{};
 	RE::TESForm*                      emittanceForm{ nullptr };
 	std::optional<bool>               lastVisibleState{};
+	RE::NiPoint3                      roomsPos{ RE::POINT_MAX };  // where the scene last filed a shadow light under its rooms
 };
 
 using ConditionUpdateFlags = PlacedLight::ConditionUpdateFlags;
