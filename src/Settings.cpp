@@ -18,7 +18,7 @@ namespace SETTINGS
 				if (dirEntry.is_directory() || dirEntry.path().extension() != ".ini"sv) {
 					continue;
 				}
-				ReadSettings(dirEntry.path().string());
+				ReadSettings(dirEntry.path());
 			}
 		}
 
@@ -97,15 +97,15 @@ namespace SETTINGS
 		return blackListedLights.contains(fileName) || blackListedLights.contains(lastFileName) || blackListedLightsRefs.contains(a_ref->GetFormID()) || blackListedLightsRefs.contains(a_base->GetFormID());
 	}
 
-	void Cache::ReadSettings(std::string_view a_path)
+	void Cache::ReadSettings(const std::filesystem::path& a_path)
 	{
-		REX::INFO("Reading {}...", a_path);
+		REX::INFO("Reading {}...", stl::path_to_utf8(a_path));
 
 		CSimpleIniA ini;
 		ini.SetUnicode();
 		ini.SetAllowKeyOnly();
 
-		ini.LoadFile(a_path.data());
+		ini.LoadFile(a_path.c_str());
 
 		if (!showDebugMarkers) {
 			showDebugMarkers = ini.GetBoolValue("Settings", "bShowMarkers", false);

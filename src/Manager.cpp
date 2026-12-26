@@ -19,15 +19,16 @@ bool LightManager::ReadConfigs(bool a_reload)
 			continue;
 		}
 
-		std::string path = dirEntry.path().string();
-		std::string truncPath = path.substr(strlen("Data\\LightPlacer\\"));
+		const std::string path = stl::path_to_utf8(dirEntry.path());
+		std::string       truncPath = path.substr(strlen("Data\\LightPlacer\\"));
 		truncPath.erase(truncPath.size() - strlen(".json"));
 
 		auto& config = configs[truncPath];
 
 		REX::INFO("{} {}...", a_reload ? "Reloading" : "Reading", path);
-		std::string buffer;
-		auto        err = glz::read_file_json(config, path, buffer);
+		std::ifstream file(dirEntry.path(), std::ios::binary);
+		std::string   buffer(std::istreambuf_iterator<char>(file), {});
+		auto          err = glz::read_json(config, buffer);
 		if (err) {
 			REX::ERROR("\terror:{}", glz::format_error(err, buffer));
 		} else {
