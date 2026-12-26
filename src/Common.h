@@ -99,4 +99,11 @@ namespace stl
 	{
 		return (... || (set.contains(keys)));
 	}
+
+	// path::string() throws when the system's code page lacks a character of the name
+	inline std::string path_to_utf8(const std::filesystem::path& path)
+	{
+		const auto name = path.u8string();
+		return { name.begin(), name.end() };
+	}
 }

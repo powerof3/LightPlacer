@@ -26,7 +26,7 @@ namespace SETTINGS
 		bool GetGameLightDisabled(const RE::TESObjectREFR* a_ref, const RE::TESBoundObject* a_base) const;
 
 	private:
-		void ReadSettings(std::string_view a_path);
+		void ReadSettings(const std::filesystem::path& a_path);
 
 		// members
 		bool  showDebugMarkers{ false };
