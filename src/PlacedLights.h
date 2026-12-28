@@ -92,6 +92,7 @@ struct PlacedLights
 	void ReattachLights(RE::TESObjectREFR* a_ref);
 	void ReattachLights() const;
 	void RemoveLights(bool a_clearData) const;
+	bool RemoveLightsUnder(const RE::NiAVObject* a_root);  // true when none is left
 
 	bool UpdateTimer(float a_delta, float a_interval);
 	void UpdateConditions(RE::TESObjectREFR* a_ref, std::string_view a_nodeName, ConditionUpdateFlags a_flags);
