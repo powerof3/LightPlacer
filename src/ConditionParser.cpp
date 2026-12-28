@@ -602,13 +602,13 @@ bool ConditionParser::ParseVoidParam(const std::string& a_str, VOID_PARAM& a_par
 		{
 			switch (REX::STR::CONST_HASH(a_str)) {
 			case "X"_h:
-				a_param.i = 0;
+				a_param.i = 'X';
 				break;
 			case "Y"_h:
-				a_param.i = 1;
+				a_param.i = 'Y';
 				break;
 			case "Z"_h:
-				a_param.i = 2;
+				a_param.i = 'Z';
 				break;
 			default:
 				a_param.i = -1;
