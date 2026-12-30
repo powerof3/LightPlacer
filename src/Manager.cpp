@@ -530,9 +530,9 @@ void LightManager::ProcessConfigs()
 		for (auto& multiData : config) {
 			std::visit(overload{
 						   [&](Config::MultiModelSet& models) {
-							   if (!models.lightsFrom.empty()) {
+							   if (!models.original.empty()) {
 								   for (auto& str : models.models) {
-									   modelsFrom.emplace_back(str, models.lightsFrom);
+									   modelsFrom.emplace_back(str, models.original);
 								   }
 							   }
 							   PostProcess(models.lights, sharedPath);
@@ -545,10 +545,10 @@ void LightManager::ProcessConfigs()
 							   }
 						   },
 						   [&](Config::MultiFormIDSet& formIDs) {
-							   if (!formIDs.lightsFrom.empty()) {
+							   if (!formIDs.original.empty()) {
 								   for (auto& rawID : formIDs.formIDs) {
 									   if (auto formID = RE::GetFormID(rawID); formID != 0) {
-										   formIDsFrom.emplace_back(formID, formIDs.lightsFrom);
+										   formIDsFrom.emplace_back(formID, formIDs.original);
 									   }
 								   }
 							   }
@@ -631,7 +631,7 @@ void LightManager::AttachLightsImpl(const SourceData& a_srcData, RE::FormID a_fo
 		if (const auto it = gameFormIDs.find(a_formID); it != gameFormIDs.end()) {
 			if (srcAttachData.Initialize(a_srcData)) {
 				for (const auto& entry : it->second) {
-					// lightsFrom can put one light under both the model and the formID
+					// a template can put one light under both the model and the formID
 					if (!modelLights || !std::ranges::contains(*modelLights, entry)) {
 						CollectValidLights(srcAttachData, entry, collectedPoints, collectedNodes);
 					}
