@@ -103,6 +103,7 @@ struct LightData
 	float                                    GetCutoff() const;
 	float                                    GetSize() const;
 	float                                    GetScaledSize(float a_scale) const;
+	std::vector<float>                       GetScaledAreaLight(float a_scale) const;
 	float                                    GetFalloff() const;
 	float                                    GetNearDistance() const;
 	std::string                              GetNodeName(const RE::NiPoint3& a_point, const std::string& path, std::uint32_t a_index) const;
@@ -133,6 +134,8 @@ struct LightData
 	RE::TESForm*                              emittanceForm{ nullptr };
 	std::shared_ptr<RE::TESCondition>         conditions;
 	std::vector<std::string>                  conditionalNodes;
+	std::vector<float>                        areaLight;
+	std::string                               areaLightPicture;
 
 	constexpr static auto LP_LIGHT = "LP_Light"sv;
 	constexpr static auto LP_NODE = "LP_Node"sv;
@@ -294,6 +297,8 @@ struct glz::meta<LIGH::LightDefinition>
 		"fov", [](auto&& self) -> auto& { return self.data.fov; },
 		"cutoff", [](auto&& self) -> auto& { return self.data.cutoff; },
 		"size", [](auto&& self) -> auto& { return self.data.size; },
+		"areaLight", [](auto&& self) -> auto& { return self.data.areaLight; },
+		"areaLightPicture", [](auto&& self) -> auto& { return self.data.areaLightPicture; },
 		"shadowDepthBias", [](auto&& self) -> auto& { return self.data.shadowDepthBias; },
 		"offset", [](auto&& self) -> auto& { return self.data.offset; },
 		"rotation", [](auto&& self) -> auto& { return self.data.rotation; },

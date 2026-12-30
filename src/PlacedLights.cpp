@@ -271,9 +271,15 @@ PlacedLights::PlacedLights(const LIGH::LightDefinitionPtr& a_lightDef, const Lig
 
 bool PlacedLights::emplace_back(const LIGH::LightDefinitionPtr& a_lightDef, const LightInstance& a_lightInstance, const RE::TESObjectREFRPtr& a_ref)
 {
-	if (std::find(lights.begin(), lights.end(), a_lightInstance) == lights.end()) {
+	const auto it = std::find(lights.begin(), lights.end(), a_lightInstance);
+	if (it == lights.end()) {
 		lights.emplace_back(a_lightDef, a_lightInstance, a_ref);
 		return true;
+	}
+	// A light that got another shape was made anew under its name.
+	if (it->instance.niLight != a_lightInstance.niLight) {
+		it->instance = a_lightInstance;
+		it->roomsPos = RE::POINT_MAX;
 	}
 	return false;
 }

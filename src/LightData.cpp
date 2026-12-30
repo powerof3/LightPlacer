@@ -176,6 +176,20 @@ float LightData::GetScaledSize(float a_scale) const
 	return GetScaledValue(GetSize(), a_scale);
 }
 
+std::vector<float> LightData::GetScaledAreaLight(float a_scale) const
+{
+	std::vector<float> block = areaLight;
+	// The renderer scales the sizes with the light, which hangs from the scaled reference.
+	if (flags.any(LIGHT_FLAGS::IgnoreScale) && a_scale > 0.0f) {
+		for (const std::size_t i : { 2, 3, 5 }) {
+			if (i < block.size()) {
+				block[i] /= a_scale;
+			}
+		}
+	}
+	return block;
+}
+
 float LightData::GetFalloff() const
 {
 	return GetCastsShadows() ? light->data.fallofExponent : 1.0f;
@@ -252,12 +266,38 @@ LightInstance LightData::GenLight(RE::TESObjectREFR* a_ref, RE::NiNode* a_node, 
 		debugMarkerName = GetDebugMarkerName(a_lightName);
 	}
 
+	const auto areaLightBlock = GetScaledAreaLight(a_scale);
+	bool       wasCulled = false;
+
 	niLight = netimmerse_cast<RE::NiPointLight*>(RE::GetChildByName(a_node, a_lightName));
+	if (niLight) {
+		const auto* oldBlock = netimmerse_cast<RE::NiFloatsExtraData*>(niLight->GetExtraData("AreaLight"));
+		const auto  oldValues = oldBlock ? std::span(oldBlock->value, oldBlock->size) : std::span<float>();
+		const auto* oldPicture = netimmerse_cast<RE::NiStringExtraData*>(niLight->GetExtraData("AreaLightPicture"));
+		// The renderer may be reading the block of a light in the scene, so a light with another shape is made anew.
+		if (!std::ranges::equal(oldValues, areaLightBlock) || areaLightPicture != (oldPicture && oldPicture->value ? oldPicture->value : "")) {
+			wasCulled = niLight->GetAppCulled();
+			LightInstance(RE::BSShaderManager::State::GetSingleton().shadowSceneNode[0]->GetLight(niLight), niLight, nullptr).RemoveLight(true);
+			niLight = nullptr;
+		}
+	}
 	if (!niLight) {
 		niLight = RE::NiPointLight::Create();
 		niLight->name = a_lightName;
+		niLight->SetAppCulled(wasCulled);
+		if (!areaLightBlock.empty()) {
+			niLight->AddExtraData(RE::NiFloatsExtraData::Create("AreaLight", areaLightBlock));
+		}
+		if (!areaLightPicture.empty()) {
+			auto*      picture = RE::NiExtraData::Create<RE::NiStringExtraData>();
+			const auto length = areaLightPicture.size() + 1;
+			picture->name = "AreaLightPicture";
+			picture->value = RE::NiAlloc<char>(length);
+			std::memcpy(picture->value, areaLightPicture.c_str(), length);
+			niLight->AddExtraData(picture);
+		}
 		RE::AttachNode(a_node, niLight);
-		if (loadDebugMarkers) {
+		if (loadDebugMarkers && !RE::GetObjectByName(a_node, debugMarkerName)) {
 			debugMarker = AttachDebugMarker(a_node, debugMarkerName);
 		}
 	}
