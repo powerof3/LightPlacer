@@ -23,6 +23,7 @@ enum class LIGHT_FLAGS
 	LightBleedFix = (1 << 16),
 
 	// LP flags
+	NoSelfShadow = (1 << 15),
 	CenterOnBounds = (1 << 17),
 	UpdateOnWaiting = (1 << 18),
 	UpdateOnCellTransition = (1 << 19),
@@ -239,6 +240,9 @@ struct glz::meta<LIGH::LightDefinition>
 					break;
 				case "CenterOnBounds"_h:
 					s.data.flags.set(LIGHT_FLAGS::CenterOnBounds);
+					break;
+				case "NoSelfShadow"_h:
+					s.data.flags.set(LIGHT_FLAGS::NoSelfShadow);
 					break;
 				default:
 					break;

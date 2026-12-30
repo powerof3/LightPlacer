@@ -88,6 +88,7 @@ namespace RE
 		return formID != 0 ? TESForm::LookupByID<T>(formID) : nullptr;
 	}
 
+	void                            DisableShadowCasting(NiAVObject* a_root);
 	NiAVObject*                     GetChildByName(NiNode* a_parent, std::string_view a_name);
 	NiAVObject*                     GetReferenceAttachRoot(ReferenceEffect* a_referenceEffect);
 	TESBoundObject*                 GetReferenceEffectBase(const TESObjectREFRPtr& a_ref, const ReferenceEffect* a_referenceEffect);

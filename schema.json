@@ -206,16 +206,17 @@
                 "IgnoreScale",
                 "RandomAnimStart",
                 "NoExternalEmittance",
-                "CenterOnBounds"
+                "CenterOnBounds",
+                "NoSelfShadow"
               ]
             },
             {
-              "pattern": "^PortalStrict|Shadow|Simple|InverseSquare|LightBleedFix|UpdateOnWaiting|UpdateOnCellTransition|SyncAddonNodes|IgnoreScale|RandomAnimStart|NoExternalEmittance|CenterOnBounds"
+              "pattern": "^PortalStrict|Shadow|Simple|InverseSquare|LightBleedFix|UpdateOnWaiting|UpdateOnCellTransition|SyncAddonNodes|IgnoreScale|RandomAnimStart|NoExternalEmittance|CenterOnBounds|NoSelfShadow"
             }
           ],
           "type": "string",
           "minLength": 1,
-          "description": "Set of flags used to mark lights for rendering purposes. Can be multiple separated with \"|\" Flags should be written exactly as shown. \n- PortalStrict\n- Shadow\n- Simple\n- InverseSquare\n- LightBleedFix (Light Bleed Fix shadows this light; also set by the light record's flag 16)\n- UpdateOnWaiting\n- UpdateOnCellTransition\n- NeedsUpdate\n- SyncAddonNodes\n- IgnoreScale\n- RandomAnimStart\n- NoExternalEmittance\n- CenterOnBounds (points and offset are measured from the center of the model's bounds instead of its origin; nodes use the center of that node's bounds)"
+          "description": "Set of flags used to mark lights for rendering purposes. Can be multiple separated with \"|\" Flags should be written exactly as shown. \n- PortalStrict\n- Shadow\n- Simple\n- InverseSquare\n- LightBleedFix (Light Bleed Fix shadows this light; also set by the light record's flag 16)\n- UpdateOnWaiting\n- UpdateOnCellTransition\n- NeedsUpdate\n- SyncAddonNodes\n- IgnoreScale\n- RandomAnimStart\n- NoExternalEmittance\n- CenterOnBounds (points and offset are measured from the center of the model's bounds instead of its origin; nodes use the center of that node's bounds)\n- NoSelfShadow (the mesh this light is attached to casts no shadows from any light, including the sun; not applied to reference effects; needs Community Shaders' Shadow Caster Flag Fix for point, spot and omni shadow lights)"
         },
         "colorController": {
           "type": "object",
