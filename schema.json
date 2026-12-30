@@ -158,6 +158,37 @@
           "type": "number",
           "description": "Size of light source (Inverse Square Lighting)"
         },
+        "areaLight": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "oneOf": [
+            {
+              "minItems": 5,
+              "items": [
+                { "const": 1 },
+                { "enum": [ 1, 2, 3, 4 ] },
+                { "type": "number", "exclusiveMinimum": 0 },
+                { "type": "number", "minimum": 0 },
+                { "type": "integer", "minimum": 0 }
+              ]
+            },
+            {
+              "minItems": 16,
+              "items": [
+                { "const": 2 },
+                { "enum": [ 1, 2, 3, 4, 7, 8, 9, 10, 11 ] },
+                { "type": "number", "exclusiveMinimum": 0 }
+              ]
+            }
+          ],
+          "description": "Shape of light source (Area Lights), sizes in game units, scaled with the light. Five values: [1, shape (1 ball, 2 tube, 3 rectangle, 4 disk), radius or half length, tube radius or half width, flags (1 lights both sides of a flat shape)]. Sixteen values: [2, shape (those four, 7 tapered tube, 8 half ball, 9 box, 10 ellipse, 11 polygon), size, width, flags, far radius of a tapered tube or half depth of a box, sides of a polygon, grid angle along and across (degrees, 0 for none), 0, color of the far end (red, green, blue, 0 for one color), 0, 0, 0]. A flat shape shines along the light's X axis; length runs along Z, width along Y"
+        },
+        "areaLightPicture": {
+          "type": "string",
+          "description": "Picture a flat areaLight shows (Area Lights): path of a DDS file under Data, such as textures/mymod/window.dds"
+        },
         "shadowDepthBias": {
           "type": "number",
           "description": "Controls shadow depth bias"
