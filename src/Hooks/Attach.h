@@ -11,6 +11,9 @@ namespace Hooks::Attach
 		{
 			static RE::NiAVObject* thunk(T* a_this, bool a_backgroundLoading)
 			{
+				// the game hands out the cached model itself if nothing else holds it, and later clones would copy our mesh changes
+				const auto cachedModel = LightManager::GetSingleton()->HoldCachedModel(a_this, a_this->GetObjectReference());
+
 				auto node = func(a_this, a_backgroundLoading);
 				if (node) {
 					if (auto baseObject = a_this->GetObjectReference()) {

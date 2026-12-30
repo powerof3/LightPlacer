@@ -110,6 +110,27 @@ std::vector<RE::TESObjectREFRPtr> LightManager::GetLightAttachedRefs()
 	return refs;
 }
 
+RE::NiPointer<RE::NiAVObject> LightManager::HoldCachedModel(RE::TESObjectREFR* a_ref, RE::TESBoundObject* a_base) const
+{
+	if (!a_base) {
+		return {};
+	}
+
+	const auto hasNoSelfShadow = [](const auto& map, const auto& key) {
+		const auto it = map.find(key);
+		return it != map.end() && std::ranges::any_of(it->second, [](const auto& lightEntry) {
+			return std::visit([](const auto& entry) { return entry.data.definition.data.flags.any(LIGHT_FLAGS::NoSelfShadow); }, *lightEntry);
+		});
+	};
+
+	const auto model = a_base->As<RE::TESModel>();
+	if ((model && hasNoSelfShadow(gameModels, std::string_view(model->GetModel()))) || hasNoSelfShadow(gameFormIDs, a_base->GetFormID())) {
+		return RE::NiPointer<RE::NiAVObject>(a_base->LoadGraphics(a_ref));
+	}
+
+	return {};
+}
+
 void LightManager::AddLights(RE::TESObjectREFR* a_ref, RE::TESBoundObject* a_base, RE::NiAVObject* a_root)
 {
 	if (!a_ref || !a_root || !a_base) {
@@ -704,9 +725,11 @@ void LightManager::AttachLight(const LIGH::LightDefinitionPtr& a_lightDef, const
 		lightInstance.CullLight(true, LIGHT_CULL_FLAGS::Game);
 	}
 
-	// a reference effect's root is its target's own 3D, which outlives the effect
+	// a reference effect's root can be its target's own 3D, which outlives the effect
 	if (a_srcData.type != SOURCE_TYPE::kReferenceEffect && a_lightDef->data.flags.any(LIGHT_FLAGS::NoSelfShadow)) {
-		RE::DisableShadowCasting(a_srcData.root);
+		// the game has already moved skinned armor shapes out of root, under a node named after the item
+		const auto wornNode = a_srcData.nodeName.empty() ? nullptr : RE::GetObjectByName(a_srcData.attachNode, a_srcData.nodeName);
+		RE::DisableShadowCasting(wornNode ? wornNode : a_srcData.root);
 	}
 
 	auto handle = a_srcData.handle;

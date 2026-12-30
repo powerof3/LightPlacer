@@ -18,6 +18,8 @@ public:
 
 	std::vector<RE::TESObjectREFRPtr> GetLightAttachedRefs();
 
+	RE::NiPointer<RE::NiAVObject> HoldCachedModel(RE::TESObjectREFR* a_ref, RE::TESBoundObject* a_base) const;
+
 	void AddLights(RE::TESObjectREFR* a_ref, RE::TESBoundObject* a_base, RE::NiAVObject* a_root);
 	void ReattachLights(RE::TESObjectREFR* a_ref, RE::TESBoundObject* a_base);
 	void UpdateReferenceEffectLights(RE::ReferenceEffect* a_effect);
