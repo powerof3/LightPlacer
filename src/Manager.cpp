@@ -573,9 +573,19 @@ void LightManager::ProcessConfigs()
 		if (const auto it = gameModels.find(a_original); it != gameModels.end()) {
 			return it->second;
 		}
-		const auto formID = RE::GetFormID(a_original);
-		const auto it = formID != 0 ? gameFormIDs.find(formID) : gameFormIDs.end();
-		return it != gameFormIDs.end() ? it->second : Config::LightEntryGroup{};
+		// a form wears the lights written for its model beside its own
+		Config::LightEntryGroup lights;
+		if (const auto form = RE::GetFormFromID<RE::TESForm>(a_original)) {
+			if (const auto it = gameFormIDs.find(form->GetFormID()); it != gameFormIDs.end()) {
+				lights = it->second;
+			}
+			if (const auto model = form->As<RE::TESModel>()) {
+				if (const auto it = gameModels.find(model->GetModel()); it != gameModels.end()) {
+					lights.append_range(it->second);
+				}
+			}
+		}
+		return lights;
 	};
 
 	const auto resolve = [&](const auto& a_pairs) {
