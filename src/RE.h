@@ -88,6 +88,8 @@ namespace RE
 		return formID != 0 ? TESForm::LookupByID<T>(formID) : nullptr;
 	}
 
+	/** @brief Clears the Cast_Shadows flag on all lighting shader geometry under a_root. */
+	void                            DisableShadowCasting(NiAVObject* a_root);
 	NiAVObject*                     GetChildByName(NiNode* a_parent, std::string_view a_name);
 	NiAVObject*                     GetReferenceAttachRoot(ReferenceEffect* a_referenceEffect);
 	TESBoundObject*                 GetReferenceEffectBase(const TESObjectREFRPtr& a_ref, const ReferenceEffect* a_referenceEffect);

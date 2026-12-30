@@ -22,6 +22,21 @@ namespace RE
 		return 0;
 	}
 
+	void DisableShadowCasting(NiAVObject* a_root)
+	{
+		BSVisit::TraverseScenegraphGeometries(a_root, [](BSGeometry* a_geometry) {
+#ifdef SKYRIMVR
+			const auto shaderProperty = a_geometry->properties[BSGeometry::States::kEffect].get();
+#else
+			const auto shaderProperty = a_geometry->shaderProperty.get();
+#endif
+			if (const auto lightingProperty = netimmerse_cast<BSLightingShaderProperty*>(shaderProperty)) {
+				lightingProperty->SetFlags(BSShaderProperty::EShaderPropertyFlag8::kCastShadows, false);
+			}
+			return BSVisit::BSVisitControl::kContinue;
+		});
+	}
+
 	NiAVObject* GetChildByName(NiNode* a_parent, std::string_view a_name)
 	{
 		if (!a_parent) {

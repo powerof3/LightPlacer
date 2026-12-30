@@ -704,6 +704,11 @@ void LightManager::AttachLight(const LIGH::LightDefinitionPtr& a_lightDef, const
 		lightInstance.CullLight(true, LIGHT_CULL_FLAGS::Game);
 	}
 
+	// a reference effect's root is its target's own 3D, which outlives the effect
+	if (a_srcData.type != SOURCE_TYPE::kReferenceEffect && a_lightDef->data.flags.any(LIGHT_FLAGS::NoSelfShadow)) {
+		RE::DisableShadowCasting(a_srcData.root);
+	}
+
 	auto handle = a_srcData.handle;
 	auto cellFormID = a_srcData.filterIDs[0];
 
